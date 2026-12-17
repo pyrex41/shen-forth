@@ -4,6 +4,18 @@
 set -e
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 export SHEN_FORTH_ROOT="$ROOT"
+case "${SHEN_KERNEL:-43.1}" in
+  43.1) ;;
+  *[!0-9.]*|.*|*..) echo "Invalid SHEN_KERNEL" >&2; exit 2 ;;
+  *)
+    candidate="$ROOT/kernels/$SHEN_KERNEL"
+    if [ ! -f "$candidate/kernel/VERSION" ] || [ "$(cat "$candidate/kernel/VERSION")" != "$SHEN_KERNEL" ]; then
+      echo "Missing kernel $SHEN_KERNEL" >&2
+      exit 2
+    fi
+    export SHEN_FORTH_ROOT="$candidate"
+    ;;
+esac
 
 # Resolve GNU Gforth: $GFORTH, PATH, flake `result`, then a Nix-store 0.7.3
 # build. nixpkgs gforth is marked broken on Darwin; the port flake builds 0.7.3.

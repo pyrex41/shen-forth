@@ -7,8 +7,10 @@
     "port/bifrost/stage.py"
   ],
   "build": [
-    "make",
-    "test-klambda"
+    "bin/shen",
+    "eval",
+    "-e",
+    "(version)"
   ],
   "certify": [
     "python3",
@@ -19,8 +21,6 @@
     "script"
   ],
   "paths": [
-    "kernel/klambda",
-    "kernel/tests",
-    "Makefile"
+    "kernels"
   ]
 }

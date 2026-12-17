@@ -8,29 +8,18 @@ sha = os.environ["BIFROST_SHA256"]
 if (src / "VERSION").read_text().strip() != v:
     raise SystemExit("kernel version mismatch")
 
-def edit(name, old, new):
-    path = Path(name)
-    text = path.read_text()
-    if text.count(old) != 1:
-        raise SystemExit(f"review changed anchor in {name}: {old}")
-    path.write_text(text.replace(old, new))
-
 import shutil
-def replace_tree(source, dest):
-    if dest.exists():
-        shutil.rmtree(dest)
-    shutil.copytree(src / source, dest)
-
-def install_kl(folder):
-    for old in folder.glob("*.kl"):
-        if old.name != "backend.kl":
-            old.unlink()
-    for path in (src / "klambda").glob("*.kl"):
-        shutil.copy2(path, folder)
-    (folder / "PROVENANCE.md").write_text(
-        f"ShenOSKernel {v} from Shen-Language/shen-sources tag shen-{v}.\n"
-        f"Archive SHA-256 `{sha}`. Local backend.kl, if present, is a port fixture.\n")
-
-install_kl(Path("kernel/klambda"))
-replace_tree("tests", Path("kernel/tests"))
-edit("Makefile", "grep -qx 43.1", f"grep -Fxq {v}")
+dest = Path("kernels") / v
+tree = dest / "kernel"
+if v == "43.1" or dest.exists():
+    raise SystemExit("already bundled")
+shutil.copytree(src / "klambda", tree / "klambda")
+shutil.copytree(src / "tests", tree / "tests")
+shutil.copy2(src / "LICENSE.txt", tree)
+shutil.copy2(src / "VERSION", tree)
+if (tree / "klambda/backend.kl").exists():
+    raise SystemExit("review collision with the local backend")
+shutil.copy2("kernel/klambda/backend.kl", tree / "klambda")
+(tree / "PROVENANCE.md").write_text(
+    f"ShenOSKernel {v} from Shen-Language/shen-sources tag shen-{v}.\n"
+    f"Archive SHA-256 `{sha}`. backend.kl is the port fixture.\n")
