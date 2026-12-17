@@ -86,3 +86,28 @@ objects. `backend.kl` is vendored for audit and is not booted.
 
 BSD-3. Port code is Copyright (c) 2026 Reuben Brooks. Vendored KLambda is
 Copyright (c) 2010-2022 Mark Tarver. See `LICENSE`.
+
+## Reviewing a kernel with Bifrost
+
+Run these optional maintainer commands from the repository root with the
+standard Bifrost CLI, shen-compose 0.4.0, and two verified upstream source
+trees. Set PREVIOUS to the baseline (for example 43.1) and CANDIDATE
+to the new release. No kernel version is encoded in the profile.
+
+```sh
+bifrost kernel review --previous "$PREVIOUS" --kernel "$CANDIDATE" .
+out=$(mktemp -d)
+bifrost kernel compose --kernel "$CANDIDATE" --out "$out" .
+bifrost kernel check --kernel "$CANDIDATE" --out "$out" .
+```
+
+The [upgrade layer](port/bifrost/upgrade.shen)
+anchors checks to **thaw**, **reverse**.
+Exercise closure capture and list order in the stack interpreter. Review flagged definitions before accepting an upgrade.
+The generated `$out/shen-forth/sys.shen` contains only the added checks.
+Load it in a fresh session of the rebuilt port and require a successful exit and
+`BIFROST-PASS shen-forth` followed by the expected runtime version.
+To enforce both checks automatically, add `--runner ./shen --runner-arg script`
+before the final dot in the check command for a launcher using `shen script FILE`.
+Adjust the executable and arguments to match your launcher.
+Composition alone does not switch the bundled kernel or certify the port.
