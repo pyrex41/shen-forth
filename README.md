@@ -116,7 +116,7 @@ Composition alone does not switch the bundled kernel or certify the port.
 
 Use a clean committed checkout and a Bifrost CLI with `kernel upgrade`.
 The [adapter](bifrost-upgrade.json) runs in a separate clone.
-Supply SHEN_BARE_COUNT and use the flake’s Gforth. The launcher boots the staged KLambda with SHEN_KERNEL, then runs the canonical suite. The original kernel remains the default.
+Supply SHEN_BARE_COUNT and SHEN_BARE_REPORTS (156 and 41 for 43.9) and use the flake’s Gforth. The launcher boots the staged KLambda with SHEN_KERNEL, then runs the canonical suite. The original kernel remains the default.
 
 Set VERSION and SHA256 from the trusted upstream release. Commit values are
 full upstream Git IDs. Suite counts are reviewed totals for the selected
